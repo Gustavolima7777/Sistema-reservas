@@ -1,13 +1,10 @@
-package com.gustavo.sistemareservas.model; // Ajuste isso se o seu pacote tiver outro nome
+package com.gustavo.sistemareservas.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Data;
 
-@Data // Mágica do Lombok: cria todos os Getters e Setters
-@Entity // Mágica do JPA: avisa que essa classe vai virar tabela
+@Data
+@Entity
 public class Espaco {
 
     @Id

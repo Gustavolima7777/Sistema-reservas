@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema Condomínio</title>
+    <style>
+        .botao { display: inline-block; padding: 15px; margin: 10px; background: #28a745; color: white; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+<h1>🏢 Sistema de Reservas - Marina Park</h1>
+<hr>
+<h3>Menu do Síndico</h3>
+<a th:href="@{/espacos/novo}" class="botao">Cadastrar Espaço</a>
+<a th:href="@{/moradores/novo}" class="botao">Cadastrar Morador</a>
+<a th:href="@{/reservas}" class="botao">Gerenciar Reservas</a>
+
+<h3>Menu do Morador</h3>
+<a th:href="@{/espacos}" class="botao">Ver Espaços</a>
+<a th:href="@{/reservas/nova}" class="botao">Fazer Reserva</a>
+</body>
+</html>

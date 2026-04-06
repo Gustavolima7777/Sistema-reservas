@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Fazer Reserva</title>
+</head>
+<body>
+<h1>Nova Reserva de Espaço</h1>
+
+<form th:action="@{/reservas/salvar}" th:object="${reserva}" method="post">
+
+    <label>Morador:</label><br>
+    <select th:field="*{morador}" required>
+        <option value="">Selecione um morador...</option>
+        <option th:each="m : ${listaMoradores}" th:value="${m.id}" th:text="${m.nome}"></option>
+    </select><br><br>
+
+    <label>Espaço:</label><br>
+    <select th:field="*{espaco}" required>
+        <option value="">Selecione um espaço...</option>
+        <option th:each="e : ${listaEspacos}" th:value="${e.id}" th:text="${e.nome}"></option>
+    </select><br><br>
+
+    <label>Data da Reserva:</label><br>
+    <input type="date" th:field="*{dataReserva}" required><br><br>
+
+    <label>Horário de Início:</label><br>
+    <input type="time" th:field="*{horarioInicio}" required><br><br>
+
+    <label>Horário de Fim:</label><br>
+    <input type="time" th:field="*{horarioFim}" required><br><br>
+
+    <button type="submit">Confirmar Reserva</button>
+</form>
+</body>
+</html>
