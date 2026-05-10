@@ -2,35 +2,231 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Fazer Reserva</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${reserva.id == null ? 'Nova Reserva' : 'Editar Reserva'}">Nova Reserva de Espaço</title>
+    <style>
+        /* Variáveis do Sistema */
+        :root {
+            --bg-body: #f3f4f6;
+            --bg-sidebar: #1e293b;
+            --text-sidebar: #cbd5e1;
+            --sindico-color: #2563eb;
+            --botao-reserva: #10b981; /* Mantido o verde esmeralda para o botão de reserva */
+            --botao-reserva-hover: #059669;
+            --input-border: #d1d5db;
+            --input-focus: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            border-bottom: 1px solid #334155;
+            text-align: center;
+        }
+
+        .menu-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .menu-list li a {
+            display: block;
+            padding: 15px 25px;
+            color: var(--text-sidebar);
+            text-decoration: none;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .menu-list li a:hover, .menu-list li a.ativo {
+            background-color: #334155;
+            color: white;
+            border-left: 4px solid var(--sindico-color);
+        }
+
+        /* --- ÁREA PRINCIPAL --- */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* --- PAINEL DO FORMULÁRIO --- */
+        .form-panel {
+            background-color: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 550px;
+            margin-top: 20px;
+        }
+
+        .form-panel h1 { font-size: 1.5em; margin: 0 0 5px 0; color: #0f172a; text-align: center; }
+        .form-panel .subtitle { font-size: 0.95em; color: #64748b; margin-bottom: 25px; text-align: center; }
+
+        form { text-align: left; }
+        .form-group { margin-bottom: 20px; }
+
+        /* Layout flexível para os horários */
+        .form-row { display: flex; gap: 15px; }
+        .form-row .form-group { flex: 1; }
+
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #334155; font-size: 0.95em; }
+
+        select, input[type="date"], input[type="time"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1em;
+            background-color: #f8fafc;
+            transition: all 0.2s;
+            font-family: inherit;
+            color: #374151;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .botao {
+            display: inline-block;
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            font-size: 1.05em;
+            font-weight: 600;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            color: white;
+            background-color: var(--botao-reserva);
+            transition: all 0.3s ease;
+        }
+        .botao:hover { background-color: var(--botao-reserva-hover); }
+
+        .link-voltar {
+            display: block;
+            margin-top: 20px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 0.9em;
+            font-weight: 500;
+            text-align: center;
+        }
+        .link-voltar:hover { color: var(--sindico-color); text-decoration: underline; }
+
+        .alerta-erro {
+            background-color: #fee2e2;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            text-align: center;
+            border: 1px solid #f87171;
+        }
+    </style>
 </head>
 <body>
-<h1>Nova Reserva de Espaço</h1>
 
-<form th:action="@{/reservas/salvar}" th:object="${reserva}" method="post">
+<aside class="sidebar">
+    <div class="sidebar-header">
+        🏢 CondoGestão
+    </div>
+    <ul class="menu-list">
+        <li><a th:href="@{/painel}">Dashboard</a></li>
+        <li th:if="${session.tipoUsuario == 'SINDICO'}"><a th:href="@{/moradores}">👥 Moradores</a></li>
+        <li><a th:href="@{/espacos}">🌳 Espaços</a></li>
+        <li><a th:href="@{/reservas}" class="ativo">📅 Reservas</a></li>
+        <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair do Sistema</a></li>
+    </ul>
+</aside>
 
-    <label>Morador:</label><br>
-    <select th:field="*{morador}" required>
-        <option value="">Selecione um morador...</option>
-        <option th:each="m : ${listaMoradores}" th:value="${m.id}" th:text="${m.nome}"></option>
-    </select><br><br>
+<main class="main-content">
 
-    <label>Espaço:</label><br>
-    <select th:field="*{espaco}" required>
-        <option value="">Selecione um espaço...</option>
-        <option th:each="e : ${listaEspacos}" th:value="${e.id}" th:text="${e.nome}"></option>
-    </select><br><br>
+    <div class="form-panel">
+        <h1 th:text="${reserva.id == null ? '📅 Nova Reserva' : '✏️ Editar Reserva'}">📅 Nova Reserva</h1>
+        <div class="subtitle" th:text="${reserva.id == null ? 'Selecione o espaço e o período desejado' : 'Altere os dados da sua reserva abaixo'}">Selecione o espaço e o período desejado</div>
 
-    <label>Data da Reserva:</label><br>
-    <input type="date" th:field="*{dataReserva}" required><br><br>
+        <div th:if="${erro}" class="alerta-erro">
+            <span th:text="${erro}"></span>
+        </div>
 
-    <label>Horário de Início:</label><br>
-    <input type="time" th:field="*{horarioInicio}" required><br><br>
+        <form th:action="@{/reservas/salvar}" th:object="${reserva}" method="POST">
 
-    <label>Horário de Fim:</label><br>
-    <input type="time" th:field="*{horarioFim}" required><br><br>
+            <input type="hidden" th:field="*{id}">
 
-    <button type="submit">Confirmar Reserva</button>
-</form>
+            <div class="form-group">
+                <label for="morador">Morador</label>
+                <select id="morador" th:field="*{morador}" required>
+                    <option value="">Selecione um morador...</option>
+                    <option th:each="m : ${listaMoradores}" th:value="${m.id}" th:text="${m.nome}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="espaco">Espaço</label>
+                <select id="espaco" th:field="*{espaco}" required>
+                    <option value="">Selecione um espaço...</option>
+                    <option th:each="e : ${listaEspacos}" th:value="${e.id}" th:text="${e.nome}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="data">Data da Reserva</label>
+                <input type="date" id="data" th:field="*{dataReserva}" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="horaInicio">Horário de Início</label>
+                    <input type="time" id="horaInicio" th:field="*{horarioInicio}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="horaFim">Horário de Fim</label>
+                    <input type="time" id="horaFim" th:field="*{horarioFim}" required>
+                </div>
+            </div>
+
+            <button type="submit" class="botao" th:text="${reserva.id == null ? 'Confirmar Reserva' : 'Salvar Alterações'}">Confirmar Reserva</button>
+        </form>
+
+        <a th:href="@{/reservas}" class="link-voltar">← Voltar para as Reservas</a>
+    </div>
+
+</main>
+
 </body>
 </html>

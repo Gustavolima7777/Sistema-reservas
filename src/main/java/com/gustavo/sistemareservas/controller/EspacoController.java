@@ -27,16 +27,15 @@ public class EspacoController {
     @PostMapping("/espacos/salvar")
     public String salvarNoBanco(Espaco espaco) {
         repository.save(espaco);
-        return "redirect:/espacos/novo";
+        // AJUSTE 2: Agora, ao salvar, ele te manda para a tela da lista!
+        return "redirect:/espacos";
     }
-
 
     @GetMapping("/espacos")
     public String listarEspacos(Model model) {
-        // Busca todos os espaços no banco
         List<Espaco> espacos = repository.findAll();
-        // Manda a lista para a tela HTML
-        model.addAttribute("listaEspacos", espacos);
+        // AJUSTE 1: Mudamos o nome para "espacos" (sem o "lista") para o HTML reconhecer!
+        model.addAttribute("espacos", espacos);
         return "listar-espacos";
     }
 }

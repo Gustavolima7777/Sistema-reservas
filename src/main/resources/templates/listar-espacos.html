@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espaços Disponíveis - Sistema de Gestão</title>
+    <style>
+        /* Variáveis do Sistema */
+        :root {
+            --bg-body: #f3f4f6;
+            --bg-sidebar: #1e293b;
+            --text-sidebar: #cbd5e1;
+            --sindico-color: #2563eb;
+            --border-color: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            border-bottom: 1px solid #334155;
+            text-align: center;
+        }
+
+        .menu-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .menu-list li a {
+            display: block;
+            padding: 15px 25px;
+            color: var(--text-sidebar);
+            text-decoration: none;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .menu-list li a:hover, .menu-list li a.ativo {
+            background-color: #334155;
+            color: white;
+            border-left: 4px solid var(--sindico-color);
+        }
+
+        /* --- ÁREA PRINCIPAL --- */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        /* --- CABEÇALHO DA PÁGINA --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background-color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .page-header h1 { font-size: 1.5em; margin: 0; color: #0f172a; }
+        .page-header .subtitle { font-size: 0.9em; color: #64748b; margin-top: 5px; }
+
+        .btn-novo {
+            background-color: var(--sindico-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-novo:hover { background-color: #1d4ed8; }
+
+        /* --- PAINEL DA TABELA --- */
+        .panel {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        thead { background-color: #f8fafc; border-bottom: 1px solid var(--border-color); }
+        th { padding: 15px 20px; font-weight: 600; color: #334155; font-size: 0.9em; text-transform: uppercase; }
+        td { padding: 15px 20px; border-bottom: 1px solid var(--border-color); color: #475569; }
+        tbody tr:hover { background-color: #f1f5f9; }
+
+        .sem-dados { text-align: center; padding: 40px; color: #64748b; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        🏢 CondoGestão
+    </div>
+    <ul class="menu-list">
+        <li><a th:href="@{/painel}">Dashboard</a></li>
+        <li th:if="${session.tipoUsuario == 'SINDICO'}"><a th:href="@{/moradores}">👥 Moradores</a></li>
+        <li><a th:href="@{/espacos}" class="ativo">🌳 Espaços</a></li>
+        <li><a th:href="@{/reservas}">📅 Reservas</a></li>
+        <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair do Sistema</a></li>
+    </ul>
+</aside>
+
+<main class="main-content">
+
+    <div class="page-header">
+        <div>
+            <h1>🌳 Espaços do Condomínio</h1>
+            <div class="subtitle">Lista de áreas disponíveis para reserva</div>
+        </div>
+        <a th:if="${session.tipoUsuario == 'SINDICO'}" th:href="@{/espacos/novo}" class="btn-novo">+ Novo Espaço</a>
+    </div>
+
+    <div class="panel">
+        <table>
+            <thead>
+            <tr>
+                <th>Nome do Espaço</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${espacos}">
+                <td th:text="${e.nome}">Churrasqueira</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div th:if="${#lists.isEmpty(espacos)}" class="sem-dados">
+            Nenhum espaço foi cadastrado pelo Síndico ainda.
+        </div>
+    </div>
+
+</main>
+
+</body>
+</html>

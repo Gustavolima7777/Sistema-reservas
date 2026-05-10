@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema de Reservas</title>
+    <style>
+        /* Variáveis com as mesmas cores do sistema interno */
+        :root {
+            --bg-body: #f3f4f6;
+            --bg-brand: #1e293b; /* A cor escura da Sidebar */
+            --text-main: #1f2937;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --input-border: #d1d5db;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* O Cartão agora é dividido em duas partes (Split Screen) */
+        .login-wrapper {
+            display: flex;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 850px;
+            min-height: 480px;
+        }
+
+        /* Lado Esquerdo: A Marca do Condomínio */
+        .login-brand {
+            background-color: var(--bg-brand);
+            color: white;
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .login-brand i { font-size: 4em; margin-bottom: 20px; }
+        .login-brand h1 { margin: 0; font-size: 2.2em; letter-spacing: 1px; }
+        .login-brand p { color: #cbd5e1; font-size: 1.1em; margin-top: 10px; line-height: 1.5; }
+
+        /* Lado Direito: O Formulário */
+        .login-form-container {
+            flex: 1;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-form-container h2 { font-size: 1.8em; margin: 0 0 5px 0; color: var(--text-main); }
+        .login-form-container .subtitle { font-size: 0.95em; color: #64748b; margin-bottom: 30px; }
+
+        form { text-align: left; width: 100%; }
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.95em;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1em;
+            background-color: #f8fafc;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .botao {
+            display: inline-block;
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            font-size: 1.05em;
+            font-weight: 600;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            color: white;
+            background-color: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .botao:hover { background-color: var(--primary-hover); transform: translateY(-2px); }
+
+        .erro-msg {
+            background-color: #fee2e2;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            text-align: center;
+            border: 1px solid #f87171;
+        }
+
+        /* Responsividade para telas menores (celulares) */
+        @media (max-width: 768px) {
+            .login-wrapper { flex-direction: column; }
+            .login-brand { padding: 30px; }
+            .login-form-container { padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+
+    <div class="login-brand">
+        <i>🏢</i>
+        <h1>Marina Park</h1>
+        <p>Sistema Integrado de Gestão de Reservas e Áreas Comuns.</p>
+    </div>
+
+    <div class="login-form-container">
+        <h2>Bem-vindo de volta!</h2>
+        <div class="subtitle">Acesse o sistema com as suas credenciais</div>
+
+        <div th:if="${erro}" class="erro-msg">
+            <span th:text="${erro}"></span>
+        </div>
+
+        <form th:action="@{/fazer-login}" method="POST">
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" placeholder="Digite o seu e-mail" required>
+            </div>
+
+            <div class="form-group">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha" placeholder="Digite a sua senha" required>
+            </div>
+
+            <button type="submit" class="botao">Entrar no Sistema</button>
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>

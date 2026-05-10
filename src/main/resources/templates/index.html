@@ -2,21 +2,196 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Sistema Condomínio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema de Reservas</title>
     <style>
-        .botao { display: inline-block; padding: 15px; margin: 10px; background: #28a745; color: white; text-decoration: none; border-radius: 5px; }
+        /* Variáveis do Sistema */
+        :root {
+            --bg-body: #f3f4f6;
+            --bg-sidebar: #1e293b;
+            --text-sidebar: #cbd5e1;
+            --sindico-color: #2563eb;
+            --morador-color: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            border-bottom: 1px solid #334155;
+            text-align: center;
+        }
+
+        .menu-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .menu-list li a {
+            display: block;
+            padding: 15px 25px;
+            color: var(--text-sidebar);
+            text-decoration: none;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .menu-list li a:hover, .menu-list li a.ativo {
+            background-color: #334155;
+            color: white;
+            border-left: 4px solid var(--sindico-color);
+        }
+
+        /* --- ÁREA PRINCIPAL --- */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+            background-color: white;
+            padding: 25px 30px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .page-header h1 { font-size: 1.8em; margin: 0 0 5px 0; color: #0f172a; }
+        .page-header .subtitle { font-size: 1em; color: #64748b; margin: 0; }
+
+        /* --- GRID DE CARTÕES (DASHBOARD) --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background-color: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-top: 4px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .card i { font-size: 2.8em; display: block; margin-bottom: 15px; }
+        .card h3 { margin: 0 0 8px 0; color: #1e293b; font-size: 1.2em; }
+        .card p { color: #64748b; font-size: 0.9em; margin: 0; }
+
+        /* Cores específicas para diferenciar Síndico e Morador visualmente */
+        .card-sindico { border-top-color: var(--sindico-color); }
+        .card-sindico i { color: var(--sindico-color); }
+
+        .card-morador { border-top-color: var(--morador-color); }
+        .card-morador i { color: var(--morador-color); }
+
     </style>
 </head>
 <body>
-<h1>🏢 Sistema de Reservas - Marina Park</h1>
-<hr>
-<h3>Menu do Síndico</h3>
-<a th:href="@{/espacos/novo}" class="botao">Cadastrar Espaço</a>
-<a th:href="@{/moradores/novo}" class="botao">Cadastrar Morador</a>
-<a th:href="@{/reservas}" class="botao">Gerenciar Reservas</a>
 
-<h3>Menu do Morador</h3>
-<a th:href="@{/espacos}" class="botao">Ver Espaços</a>
-<a th:href="@{/reservas/nova}" class="botao">Fazer Reserva</a>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        🏢 CondoGestão
+    </div>
+    <ul class="menu-list">
+        <li><a th:href="@{/painel}" class="ativo">Dashboard</a></li>
+        <li th:if="${session.tipoUsuario == 'SINDICO'}"><a th:href="@{/moradores}">👥 Moradores</a></li>
+        <li><a th:href="@{/espacos}">🌳 Espaços</a></li>
+        <li><a th:href="@{/reservas}">📅 Reservas</a></li>
+        <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair do Sistema</a></li>
+    </ul>
+</aside>
+
+<main class="main-content">
+
+    <div class="page-header">
+        <h1>Painel de Gestão</h1>
+        <div class="subtitle" th:text="${session.tipoUsuario == 'SINDICO' ? 'Bem-vindo, Síndico! Selecione uma opção para administrar o condomínio.' : 'Bem-vindo! Selecione uma opção para gerenciar suas reservas.'}">
+            Selecione uma opção abaixo para iniciar.
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <th:block th:if="${session.tipoUsuario == 'SINDICO'}">
+            <a th:href="@{/espacos/novo}" class="card card-sindico">
+                <i>🏗️</i>
+                <h3>Cadastrar Espaço</h3>
+                <p>Adicionar nova área comum</p>
+            </a>
+
+            <a th:href="@{/espacos}" class="card card-sindico">
+                <i>🌳</i>
+                <h3>Ver Espaços</h3>
+                <p>Lista de áreas disponíveis</p>
+            </a>
+
+            <a th:href="@{/moradores}" class="card card-sindico">
+                <i>👥</i>
+                <h3>Gerenciar Moradores</h3>
+                <p>Controle de condôminos</p>
+            </a>
+
+            <a th:href="@{/reservas}" class="card card-sindico">
+                <i>📅</i>
+                <h3>Gerenciar Reservas</h3>
+                <p>Controle de solicitações</p>
+            </a>
+        </th:block>
+
+
+        <th:block th:if="${session.tipoUsuario == 'MORADOR'}">
+            <a th:href="@{/espacos}" class="card card-morador">
+                <i>🌳</i>
+                <h3>Ver Espaços</h3>
+                <p>Conheça as áreas comuns</p>
+            </a>
+
+            <a th:href="@{/reservas/nova}" class="card card-morador">
+                <i>➕</i>
+                <h3>Fazer Reserva</h3>
+                <p>Agende um espaço agora</p>
+            </a>
+
+            <a th:href="@{/reservas}" class="card card-morador">
+                <i>📋</i>
+                <h3>Minhas Reservas</h3>
+                <p>Acompanhe suas solicitações</p>
+            </a>
+        </th:block>
+
+    </div>
+
+</main>
+
 </body>
 </html>

@@ -1,36 +1,66 @@
 package com.gustavo.sistemareservas.controller;
 
 import com.gustavo.sistemareservas.model.Morador;
+import com.gustavo.sistemareservas.model.Reserva;
 import com.gustavo.sistemareservas.repository.MoradorRepository;
+import com.gustavo.sistemareservas.repository.ReservasRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
-import java.time.LocalDate;
+import java.util.List;
 
 @Controller
 public class MoradorController {
 
-    private final MoradorRepository repository;
+    @Autowired
+    private MoradorRepository moradorRepository;
 
-    public MoradorController(MoradorRepository repository) {
-        this.repository = repository;
+    @Autowired
+    private ReservasRepository reservasRepository; // Injetado para limpar as reservas antes de deletar
+
+    @GetMapping("/moradores")
+    public String listarMoradores(Model model) {
+        model.addAttribute("listaMoradores", moradorRepository.findAll());
+        return "listar-moradores";
     }
 
-    // Abre a tela de cadastro
     @GetMapping("/moradores/novo")
-    public String mostrarTelaCadastro(Model model) {
+    public String telaNovoMorador(Model model) {
         model.addAttribute("morador", new Morador());
         return "cadastrar-morador";
     }
 
-    // Recebe os dados da tela e salva no banco
+    @GetMapping("/moradores/editar/{id}")
+    public String editarMorador(@PathVariable Long id, Model model) {
+        Morador morador = moradorRepository.findById(id).orElse(null);
+        if (morador != null) {
+            model.addAttribute("morador", morador);
+            return "cadastrar-morador";
+        }
+        return "redirect:/moradores";
+    }
+
     @PostMapping("/moradores/salvar")
-    public String salvarNoBanco(Morador morador) {
-        // Preenche a data de cadastro automaticamente com o dia de hoje
-        morador.setDataCadastro(LocalDate.now());
-        repository.save(morador);
-        return "redirect:/moradores/novo";
+    public String salvarMorador(Morador morador) {
+        moradorRepository.save(morador);
+        return "redirect:/moradores";
+    }
+
+    @GetMapping("/moradores/deletar/{id}")
+    public String deletarMorador(@PathVariable Long id) {
+        Morador morador = moradorRepository.findById(id).orElse(null);
+
+        if (morador != null) {
+            // Busca as reservas, apaga elas, e só depois apaga o morador!
+            List<Reserva> reservasDoMorador = reservasRepository.findByMorador(morador);
+            reservasRepository.deleteAll(reservasDoMorador);
+            moradorRepository.delete(morador);
+        }
+
+        return "redirect:/moradores";
     }
 }

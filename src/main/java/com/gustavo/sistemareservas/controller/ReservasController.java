@@ -1,77 +1,136 @@
 package com.gustavo.sistemareservas.controller;
 
-import com.gustavo.sistemareservas.model.Reservas;
+import com.gustavo.sistemareservas.model.Reserva;
 import com.gustavo.sistemareservas.model.StatusReservas;
+import com.gustavo.sistemareservas.model.Morador; // <-- Importante para a regra de privacidade
 import com.gustavo.sistemareservas.repository.EspacoRepository;
 import com.gustavo.sistemareservas.repository.MoradorRepository;
 import com.gustavo.sistemareservas.repository.ReservasRepository;
+import jakarta.servlet.http.HttpSession; // <-- Importante para ler o crachá
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @Controller
 public class ReservasController {
 
-    private final ReservasRepository reservasRepository;
-    private final MoradorRepository moradorRepository;
-    private final EspacoRepository espacoRepository;
+    @Autowired
+    private ReservasRepository reservasRepository;
 
-    public ReservasController(ReservasRepository reservasRepository,
-                              MoradorRepository moradorRepository,
-                              EspacoRepository espacoRepository) {
-        this.reservasRepository = reservasRepository;
-        this.moradorRepository = moradorRepository;
-        this.espacoRepository = espacoRepository;
+    @Autowired
+    private MoradorRepository moradorRepository;
+
+    @Autowired
+    private EspacoRepository espacoRepository;
+
+    // --- ROTA ATUALIZADA: LISTAR COM PRIVACIDADE (SÍNDICO x MORADOR) ---
+    @GetMapping("/reservas")
+    public String listarReservas(Model model, HttpSession session) {
+
+        // 1. Pega o tipo de crachá de quem está acessando
+        String tipoUsuario = (String) session.getAttribute("tipoUsuario");
+
+        // 2. Proteção extra: Se não tiver crachá (não logou), chuta para o login
+        if (tipoUsuario == null) {
+            return "redirect:/";
+        }
+
+        // 3. Regra de Negócio: O que ele pode ver?
+        if ("SINDICO".equals(tipoUsuario)) {
+            // Se for o Chefe, vê TODAS as reservas do condomínio
+            model.addAttribute("reservas", reservasRepository.findAll());
+        }
+        else if ("MORADOR".equals(tipoUsuario)) {
+            // Se for Morador, pegamos quem ele é na sessão...
+            Morador moradorLogado = (Morador) session.getAttribute("moradorAtivo");
+            // ... e mandamos o banco buscar APENAS as reservas dele!
+            model.addAttribute("reservas", reservasRepository.findByMorador(moradorLogado));
+        }
+
+        return "listar-reservas";
     }
 
-    //  TELA DE NOVA RESERVA
-    // Busca as listas de moradores e espaços para preencher os menus de seleção (dropdowns)
     @GetMapping("/reservas/nova")
-    public String mostrarTelaReserva(Model model) {
-        model.addAttribute("reserva", new Reservas());
+    public String telaNovaReserva(Model model) {
+        model.addAttribute("reserva", new Reserva());
         model.addAttribute("listaMoradores", moradorRepository.findAll());
         model.addAttribute("listaEspacos", espacoRepository.findAll());
         return "cadastrar-reserva";
     }
 
-    // SALVAR RESERVA
-    // Define o status inicial como PENDENTE antes de gravar no banco de dados
-    @PostMapping("/reservas/salvar")
-    public String salvarReserva(Reservas reserva) {
-        reserva.setStatus(StatusReservas.PENDENTE);
-        reservasRepository.save(reserva);
+    // --- NOVA ROTA: O BOTÃO EDITAR ---
+    @GetMapping("/reservas/editar/{id}")
+    public String editarReserva(@PathVariable Long id, Model model) {
+        Reserva reserva = reservasRepository.findById(id).orElse(null);
+        if (reserva != null) {
+            model.addAttribute("reserva", reserva); // Manda a reserva já preenchida
+            model.addAttribute("listaMoradores", moradorRepository.findAll());
+            model.addAttribute("listaEspacos", espacoRepository.findAll());
+            return "cadastrar-reserva"; // Reaproveita a tela HTML
+        }
         return "redirect:/reservas";
     }
 
-    //  LISTAR TODAS AS RESERVAS (Visão do Síndico)
-    // Mostra todas as solicitações feitas pelos moradores
-    @GetMapping("/reservas")
-    public String listarReservas(Model model) {
-        List<Reservas> todasReservas = reservasRepository.findAll();
-        model.addAttribute("listaReservas", todasReservas);
-        return "listar-reservas";
+    // --- ROTA ATUALIZADA: SALVAR (Criação e Edição) ---
+    @PostMapping("/reservas/salvar")
+    public String salvarReserva(Reserva reserva, Model model) {
+
+        boolean jaExiste = false;
+
+        // Se não tem ID, é uma NOVA reserva. Se tem ID, é EDIÇÃO.
+        if (reserva.getId() == null) {
+            jaExiste = reservasRepository.existsByEspacoAndDataReserva(reserva.getEspaco(), reserva.getDataReserva());
+        } else {
+            jaExiste = reservasRepository.existsByEspacoAndDataReservaAndIdNot(reserva.getEspaco(), reserva.getDataReserva(), reserva.getId());
+        }
+
+        if (jaExiste) {
+            model.addAttribute("erro", "Ops! Este espaço já está reservado para esta data.");
+            model.addAttribute("listaMoradores", moradorRepository.findAll());
+            model.addAttribute("listaEspacos", espacoRepository.findAll());
+            return "cadastrar-reserva";
+        }
+
+        // Mantém o status original se for uma edição, ou cria como PENDENTE se for nova
+        if (reserva.getId() == null) {
+            reserva.setStatus(StatusReservas.PENDENTE);
+        } else {
+            Reserva reservaAntiga = reservasRepository.findById(reserva.getId()).orElse(null);
+            if (reservaAntiga != null) {
+                reserva.setStatus(reservaAntiga.getStatus());
+            }
+        }
+
+        reservasRepository.save(reserva);
+        return "redirect:/reservas"; // Redireciona para a lista para ver o resultado!
     }
 
-    //  MÉTODO ÚNICO: GERENCIAR RESERVA
-    // Este método substitui os antigos 'confirmar' e 'cancelar'.
-    // Ele recebe o ID e a ação (ex: CONFIRMADO ou CANCELADO) direto pela URL.
-    @GetMapping("/reservas/gerenciar/{id}/{status}")
-    public String gerenciarReserva(@PathVariable("id") Long id, @PathVariable("status") String status) {
-        // Tenta encontrar a reserva no banco de dados
-        Reservas reserva = reservasRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Reserva inválida: " + id));
+    @GetMapping("/reservas/confirmar/{id}")
+    public String confirmarReserva(@PathVariable Long id) {
+        Reserva reserva = reservasRepository.findById(id).orElse(null);
+        if (reserva != null) {
+            reserva.setStatus(StatusReservas.CONFIRMADO);
+            reservasRepository.save(reserva);
+        }
+        return "redirect:/reservas";
+    }
 
-        // Converte o texto recebido (ex: "confirmado") para o valor correspondente no Enum StatusReservas
-        reserva.setStatus(StatusReservas.valueOf(status.toUpperCase()));
+    @GetMapping("/reservas/cancelar/{id}")
+    public String cancelarReserva(@PathVariable Long id) {
+        Reserva reserva = reservasRepository.findById(id).orElse(null);
+        if (reserva != null) {
+            reserva.setStatus(StatusReservas.CANCELADO);
+            reservasRepository.save(reserva);
+        }
+        return "redirect:/reservas";
+    }
 
-        // Salva a alteração de status
-        reservasRepository.save(reserva);
-
-        // Retorna para a página de listagem atualizada
+    @GetMapping("/reservas/deletar/{id}")
+    public String deletarReserva(@PathVariable Long id) {
+        reservasRepository.deleteById(id);
         return "redirect:/reservas";
     }
 }

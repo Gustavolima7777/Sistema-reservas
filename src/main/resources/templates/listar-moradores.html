@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moradores - Sistema de Gestão</title>
+    <style>
+        :root {
+            --bg-body: #f3f4f6;
+            --bg-sidebar: #1e293b;
+            --text-sidebar: #cbd5e1;
+            --sindico-color: #2563eb;
+            --border-color: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            display: flex; /* Coloca a barra lateral e o conteúdo lado a lado */
+            min-height: 100vh;
+        }
+
+        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            border-bottom: 1px solid #334155;
+            text-align: center;
+        }
+
+        .menu-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .menu-list li a {
+            display: block;
+            padding: 15px 25px;
+            color: var(--text-sidebar);
+            text-decoration: none;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .menu-list li a:hover, .menu-list li a.ativo {
+            background-color: #334155;
+            color: white;
+            border-left: 4px solid var(--sindico-color);
+        }
+
+        /* --- ÁREA PRINCIPAL --- */
+        .main-content {
+            flex: 1; /* Ocupa todo o resto da tela */
+            padding: 30px 40px;
+            overflow-y: auto;
+        }
+
+        /* O cabeçalho agora parece um painel superior */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background-color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .page-header h1 { font-size: 1.5em; margin: 0; color: #0f172a; }
+        .page-header .subtitle { font-size: 0.9em; color: #64748b; margin-top: 5px; }
+
+        .btn-novo { background-color: var(--sindico-color); color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; transition: all 0.2s; }
+        .btn-novo:hover { background-color: #1d4ed8; }
+
+        /* A Tabela agora fica dentro de um painel largo */
+        .panel {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        thead { background-color: #f8fafc; border-bottom: 1px solid var(--border-color); }
+        th { padding: 15px 20px; font-weight: 600; color: #334155; font-size: 0.9em; text-transform: uppercase; }
+        td { padding: 15px 20px; border-bottom: 1px solid var(--border-color); color: #475569; }
+        tbody tr:hover { background-color: #f1f5f9; }
+
+        .action-group { display: flex; gap: 8px; }
+        .btn-acao { padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.85em; color: white; font-weight: bold; }
+        .btn-editar { background-color: #3b82f6; }
+        .btn-deletar { background-color: #ef4444; }
+
+        .sem-dados { text-align: center; padding: 40px; color: #64748b; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        🏢 CondoGestão
+    </div>
+    <ul class="menu-list">
+        <li><a th:href="@{/painel}">Dashboard</a></li>
+        <li><a th:href="@{/moradores}" class="ativo">👥 Moradores</a></li>
+        <li><a th:href="@{/espacos}">🌳 Espaços</a></li>
+        <li><a th:href="@{/reservas}">📅 Reservas</a></li>
+        <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair do Sistema</a></li>
+    </ul>
+</aside>
+
+<main class="main-content">
+
+    <div class="page-header">
+        <div>
+            <h1>Gestão de Moradores</h1>
+            <div class="subtitle">Administre os acessos e cadastros do condomínio</div>
+        </div>
+        <a th:href="@{/moradores/novo}" class="btn-novo">+ Novo Morador</a>
+    </div>
+
+    <div class="panel">
+        <table>
+            <thead>
+            <tr>
+                <th>Nome do Morador</th>
+                <th>E-mail</th>
+                <th>Unidade</th>
+                <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${listaMoradores}">
+                <td th:text="${m.nome}">Nome Exemplo</td>
+                <td th:text="${m.email}">email@exemplo.com</td>
+                <td th:text="${m.unidade}">Apto 000</td>
+                <td>
+                    <div class="action-group">
+                        <a th:href="@{/moradores/editar/{id}(id=${m.id})}" class="btn-acao btn-editar">Editar</a>
+                        <a th:href="@{/moradores/deletar/{id}(id=${m.id})}" class="btn-acao btn-deletar" onclick="return confirm('Deletar morador?');">Deletar</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div th:if="${#lists.isEmpty(listaMoradores)}" class="sem-dados">
+            Nenhum morador cadastrado no sistema ainda.
+        </div>
+    </div>
+
+</main>
+
+</body>
+</html>

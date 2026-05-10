@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Espaço - Sistema de Gestão</title>
+    <style>
+        /* Variáveis do Sistema */
+        :root {
+            --bg-body: #f3f4f6;
+            --bg-sidebar: #1e293b;
+            --text-sidebar: #cbd5e1;
+            --sindico-color: #2563eb;
+            --input-border: #d1d5db;
+            --input-focus: #3b82f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            border-bottom: 1px solid #334155;
+            text-align: center;
+        }
+
+        .menu-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .menu-list li a {
+            display: block;
+            padding: 15px 25px;
+            color: var(--text-sidebar);
+            text-decoration: none;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .menu-list li a:hover, .menu-list li a.ativo {
+            background-color: #334155;
+            color: white;
+            border-left: 4px solid var(--sindico-color);
+        }
+
+        /* --- ÁREA PRINCIPAL --- */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Mantém o painel mais para o topo */
+        }
+
+        /* --- PAINEL DO FORMULÁRIO --- */
+        .form-panel {
+            background-color: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+        }
+
+        .form-panel h1 { font-size: 1.5em; margin: 0 0 5px 0; color: #0f172a; text-align: center; }
+        .form-panel .subtitle { font-size: 0.95em; color: #64748b; margin-bottom: 30px; text-align: center; }
+
+        form { text-align: left; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #334155; font-size: 0.95em; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1em;
+            background-color: #f8fafc;
+            transition: all 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .botao {
+            display: inline-block;
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            font-size: 1.05em;
+            font-weight: 600;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            color: white;
+            background-color: var(--sindico-color);
+            transition: all 0.3s ease;
+        }
+        .botao:hover { background-color: #1d4ed8; }
+
+        .link-voltar {
+            display: block;
+            margin-top: 20px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 0.9em;
+            font-weight: 500;
+            text-align: center;
+        }
+        .link-voltar:hover { color: var(--sindico-color); text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        🏢 CondoGestão
+    </div>
+    <ul class="menu-list">
+        <li><a th:href="@{/painel}">Dashboard</a></li>
+        <li th:if="${session.tipoUsuario == 'SINDICO'}"><a th:href="@{/moradores}">👥 Moradores</a></li>
+        <li><a th:href="@{/espacos}" class="ativo">🌳 Espaços</a></li>
+        <li><a th:href="@{/reservas}">📅 Reservas</a></li>
+        <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair do Sistema</a></li>
+    </ul>
+</aside>
+
+<main class="main-content">
+
+    <div class="form-panel">
+        <h1>Cadastrar Espaço</h1>
+        <div class="subtitle">Adicione uma nova área comum ao condomínio</div>
+
+        <form th:action="@{/espacos/salvar}" th:object="${espaco}" method="POST">
+
+            <div class="form-group">
+                <label for="nome">Nome do Espaço</label>
+                <input type="text" id="nome" th:field="*{nome}" placeholder="Ex: Churrasqueira, Salão de Festas, Quadra..." required>
+            </div>
+
+            <button type="submit" class="botao">Salvar Espaço</button>
+        </form>
+
+        <a th:href="@{/espacos}" class="link-voltar">← Voltar para a lista</a>
+    </div>
+
+</main>
+
+</body>
+</html>
