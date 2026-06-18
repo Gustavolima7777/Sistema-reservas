@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastrar Espaço - Sistema de Gestão</title>
+    <title th:text="${espaco.id == null ? 'Cadastrar Espaço' : 'Editar Espaço'}">Cadastrar Espaço</title>
     <style>
-        /* Variáveis do Sistema */
         :root {
             --bg-body: #f3f4f6;
             --bg-sidebar: #1e293b;
@@ -23,7 +22,7 @@
             min-height: 100vh;
         }
 
-        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
+        /* --- BARRA LATERAL --- */
         .sidebar {
             width: 260px;
             background-color: var(--bg-sidebar);
@@ -41,12 +40,7 @@
             text-align: center;
         }
 
-        .menu-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
+        .menu-list { list-style: none; padding: 0; margin: 0; }
         .menu-list li a {
             display: block;
             padding: 15px 25px;
@@ -70,10 +64,9 @@
             overflow-y: auto;
             display: flex;
             justify-content: center;
-            align-items: flex-start; /* Mantém o painel mais para o topo */
+            align-items: flex-start;
         }
 
-        /* --- PAINEL DO FORMULÁRIO --- */
         .form-panel {
             background-color: white;
             padding: 40px;
@@ -87,11 +80,10 @@
         .form-panel h1 { font-size: 1.5em; margin: 0 0 5px 0; color: #0f172a; text-align: center; }
         .form-panel .subtitle { font-size: 0.95em; color: #64748b; margin-bottom: 30px; text-align: center; }
 
-        form { text-align: left; }
         .form-group { margin-bottom: 20px; }
         label { display: block; margin-bottom: 8px; font-weight: 600; color: #334155; font-size: 0.95em; }
 
-        input[type="text"] {
+        input {
             width: 100%;
             padding: 12px;
             border: 1px solid var(--input-border);
@@ -109,13 +101,11 @@
         }
 
         .botao {
-            display: inline-block;
             width: 100%;
             padding: 14px;
             margin-top: 10px;
             font-size: 1.05em;
             font-weight: 600;
-            text-align: center;
             border: none;
             cursor: pointer;
             border-radius: 6px;
@@ -131,7 +121,6 @@
             color: #64748b;
             text-decoration: none;
             font-size: 0.9em;
-            font-weight: 500;
             text-align: center;
         }
         .link-voltar:hover { color: var(--sindico-color); text-decoration: underline; }
@@ -140,12 +129,10 @@
 <body>
 
 <aside class="sidebar">
-    <div class="sidebar-header">
-        🏢 CondoGestão
-    </div>
+    <div class="sidebar-header">🏢 CondoGestão</div>
     <ul class="menu-list">
         <li><a th:href="@{/painel}">Dashboard</a></li>
-        <li th:if="${session.tipoUsuario == 'SINDICO'}"><a th:href="@{/moradores}">👥 Moradores</a></li>
+        <li><a th:href="@{/moradores}">👥 Moradores</a></li>
         <li><a th:href="@{/espacos}" class="ativo">🌳 Espaços</a></li>
         <li><a th:href="@{/reservas}">📅 Reservas</a></li>
         <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair do Sistema</a></li>
@@ -155,17 +142,29 @@
 <main class="main-content">
 
     <div class="form-panel">
-        <h1>Cadastrar Espaço</h1>
-        <div class="subtitle">Adicione uma nova área comum ao condomínio</div>
+        <h1 th:text="${espaco.id == null ? '🌳 Novo Espaço' : '✏️ Editar Espaço'}">Novo Espaço</h1>
+        <div class="subtitle">Gerencie as áreas comuns do condomínio</div>
 
         <form th:action="@{/espacos/salvar}" th:object="${espaco}" method="POST">
 
+            <input type="hidden" th:field="*{id}">
+
             <div class="form-group">
                 <label for="nome">Nome do Espaço</label>
-                <input type="text" id="nome" th:field="*{nome}" placeholder="Ex: Churrasqueira, Salão de Festas, Quadra..." required>
+                <input type="text" id="nome" th:field="*{nome}" placeholder="Ex: Churrasqueira, Salão de Festas..." required>
             </div>
 
-            <button type="submit" class="botao">Salvar Espaço</button>
+            <div class="form-group">
+                <label for="tipo">Tipo / Descrição</label>
+                <input type="text" id="tipo" th:field="*{tipo}" placeholder="Ex: Área Gourmet, Esportes..." required>
+            </div>
+
+            <div class="form-group">
+                <label for="taxa">Taxa de Reserva (R$)</label>
+                <input type="text" id="taxa" th:field="*{taxaReserva}" placeholder="Ex: 50.00" required>
+            </div>
+
+            <button type="submit" class="botao" th:text="${espaco.id == null ? 'Salvar Espaço' : 'Salvar Alterações'}">Salvar</button>
         </form>
 
         <a th:href="@{/espacos}" class="link-voltar">← Voltar para a lista</a>

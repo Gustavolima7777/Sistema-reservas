@@ -17,11 +17,11 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--bg-body);
             margin: 0;
-            display: flex; /* Coloca a barra lateral e o conteúdo lado a lado */
+            display: flex;
             min-height: 100vh;
         }
 
-        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
+        /* --- BARRA LATERAL --- */
         .sidebar {
             width: 260px;
             background-color: var(--bg-sidebar);
@@ -39,12 +39,7 @@
             text-align: center;
         }
 
-        .menu-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
+        .menu-list { list-style: none; padding: 0; margin: 0; }
         .menu-list li a {
             display: block;
             padding: 15px 25px;
@@ -63,12 +58,11 @@
 
         /* --- ÁREA PRINCIPAL --- */
         .main-content {
-            flex: 1; /* Ocupa todo o resto da tela */
+            flex: 1;
             padding: 30px 40px;
             overflow-y: auto;
         }
 
-        /* O cabeçalho agora parece um painel superior */
         .page-header {
             display: flex;
             justify-content: space-between;
@@ -86,7 +80,6 @@
         .btn-novo { background-color: var(--sindico-color); color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; transition: all 0.2s; }
         .btn-novo:hover { background-color: #1d4ed8; }
 
-        /* A Tabela agora fica dentro de um painel largo */
         .panel {
             background-color: white;
             border-radius: 8px;
@@ -101,19 +94,49 @@
         tbody tr:hover { background-color: #f1f5f9; }
 
         .action-group { display: flex; gap: 8px; }
-        .btn-acao { padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.85em; color: white; font-weight: bold; }
+        .btn-acao { padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.85em; color: white; font-weight: bold; cursor: pointer; border: none; }
         .btn-editar { background-color: #3b82f6; }
         .btn-deletar { background-color: #ef4444; }
 
         .sem-dados { text-align: center; padding: 40px; color: #64748b; font-style: italic; }
+
+        /* Estilo do Alerta de Erro (E-mail duplicado) */
+        .alert-error {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #f87171;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
     </style>
 </head>
 <body>
 
 <aside class="sidebar">
-    <div class="sidebar-header">
-        🏢 CondoGestão
-    </div>
+    <div class="sidebar-header">🏢 CondoGestão</div>
     <ul class="menu-list">
         <li><a th:href="@{/painel}">Dashboard</a></li>
         <li><a th:href="@{/moradores}" class="ativo">👥 Moradores</a></li>
@@ -133,11 +156,13 @@
         <a th:href="@{/moradores/novo}" class="btn-novo">+ Novo Morador</a>
     </div>
 
+    <div th:if="${erro}" class="alert-error" th:text="${erro}"></div>
+
     <div class="panel">
         <table>
             <thead>
             <tr>
-                <th>Nome do Morador</th>
+                <th>Nome</th>
                 <th>E-mail</th>
                 <th>Unidade</th>
                 <th>Ações</th>
@@ -151,7 +176,7 @@
                 <td>
                     <div class="action-group">
                         <a th:href="@{/moradores/editar/{id}(id=${m.id})}" class="btn-acao btn-editar">Editar</a>
-                        <a th:href="@{/moradores/deletar/{id}(id=${m.id})}" class="btn-acao btn-deletar" onclick="return confirm('Deletar morador?');">Deletar</a>
+                        <button type="button" class="btn-acao btn-deletar" th:onclick="'abrirModal(' + ${m.id} + ')'">Deletar</button>
                     </div>
                 </td>
             </tr>
@@ -162,8 +187,37 @@
             Nenhum morador cadastrado no sistema ainda.
         </div>
     </div>
-
 </main>
+
+<div id="modalDeletar" class="modal-overlay">
+    <div class="modal-content">
+        <div style="font-size: 3em; margin-bottom: 10px;">⚠️</div>
+        <h2 style="margin: 0 0 10px 0;">Confirmar Exclusão</h2>
+        <p style="color: #64748b; margin-bottom: 25px;">Tem certeza que deseja remover este morador? Esta ação não pode ser desfeita.</p>
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <button onclick="fecharModal()" style="padding: 10px 20px; border-radius: 6px; border: 1px solid #d1d5db; background: white; cursor: pointer; font-weight: 600;">Cancelar</button>
+            <a id="linkConfirmar" href="#" style="padding: 10px 20px; border-radius: 6px; background: #ef4444; color: white; text-decoration: none; font-weight: 600;">Confirmar</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function abrirModal(id) {
+        document.getElementById('modalDeletar').style.display = 'flex';
+        document.getElementById('linkConfirmar').href = '/moradores/deletar/' + id;
+    }
+
+    function fecharModal() {
+        document.getElementById('modalDeletar').style.display = 'none';
+    }
+
+    // Fecha o modal ao clicar fora dele
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('modalDeletar')) {
+            fecharModal();
+        }
+    }
+</script>
 
 </body>
 </html>

@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${morador.id == null ? 'Cadastrar Morador' : 'Editar Morador'}">Cadastrar Morador</title>
     <style>
-        /* Variáveis do Sistema */
         :root {
             --bg-body: #f3f4f6;
             --bg-sidebar: #1e293b;
@@ -13,6 +12,7 @@
             --sindico-color: #2563eb;
             --input-border: #d1d5db;
             --input-focus: #3b82f6;
+            --error-red: #ef4444;
         }
 
         body {
@@ -23,7 +23,7 @@
             min-height: 100vh;
         }
 
-        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
+        /* --- BARRA LATERAL --- */
         .sidebar {
             width: 260px;
             background-color: var(--bg-sidebar);
@@ -41,12 +41,7 @@
             text-align: center;
         }
 
-        .menu-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
+        .menu-list { list-style: none; padding: 0; margin: 0; }
         .menu-list li a {
             display: block;
             padding: 15px 25px;
@@ -70,10 +65,9 @@
             overflow-y: auto;
             display: flex;
             justify-content: center;
-            align-items: flex-start; /* Mantém o painel alinhado mais ao topo */
+            align-items: flex-start;
         }
 
-        /* --- PAINEL DO FORMULÁRIO --- */
         .form-panel {
             background-color: white;
             padding: 40px;
@@ -87,11 +81,23 @@
         .form-panel h1 { font-size: 1.5em; margin: 0 0 5px 0; color: #0f172a; text-align: center; }
         .form-panel .subtitle { font-size: 0.95em; color: #64748b; margin-bottom: 30px; text-align: center; }
 
-        form { text-align: left; }
-        .form-group { margin-bottom: 20px; }
+        /* Estilo do Alerta de Erro */
+        .alert-error {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #f87171;
+            font-size: 0.9em;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
         label { display: block; margin-bottom: 8px; font-weight: 600; color: #334155; font-size: 0.95em; }
 
-        input[type="text"], input[type="email"], input[type="password"] {
+        input {
             width: 100%;
             padding: 12px;
             border: 1px solid var(--input-border);
@@ -109,13 +115,11 @@
         }
 
         .botao {
-            display: inline-block;
             width: 100%;
             padding: 14px;
             margin-top: 10px;
             font-size: 1.05em;
             font-weight: 600;
-            text-align: center;
             border: none;
             cursor: pointer;
             border-radius: 6px;
@@ -131,7 +135,6 @@
             color: #64748b;
             text-decoration: none;
             font-size: 0.9em;
-            font-weight: 500;
             text-align: center;
         }
         .link-voltar:hover { color: var(--sindico-color); text-decoration: underline; }
@@ -140,12 +143,10 @@
 <body>
 
 <aside class="sidebar">
-    <div class="sidebar-header">
-        🏢 CondoGestão
-    </div>
+    <div class="sidebar-header">🏢 CondoGestão</div>
     <ul class="menu-list">
         <li><a th:href="@{/painel}">Dashboard</a></li>
-        <li th:if="${session.tipoUsuario == 'SINDICO'}"><a th:href="@{/moradores}" class="ativo">👥 Moradores</a></li>
+        <li><a th:href="@{/moradores}" class="ativo">👥 Moradores</a></li>
         <li><a th:href="@{/espacos}">🌳 Espaços</a></li>
         <li><a th:href="@{/reservas}">📅 Reservas</a></li>
         <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair do Sistema</a></li>
@@ -156,10 +157,11 @@
 
     <div class="form-panel">
         <h1 th:text="${morador.id == null ? '👤 Novo Morador' : '✏️ Editar Morador'}">👤 Novo Morador</h1>
-        <div class="subtitle" th:text="${morador.id == null ? 'Preencha os dados para registrar no sistema' : 'Altere os dados do morador abaixo'}">Preencha os dados para registrar no sistema</div>
+        <div class="subtitle" th:text="${morador.id == null ? 'Preencha os dados para registrar no sistema' : 'Altere os dados do morador abaixo'}">Subtítulo</div>
+
+        <div th:if="${erro}" class="alert-error" th:text="${erro}"></div>
 
         <form th:action="@{/moradores/salvar}" th:object="${morador}" method="POST">
-
             <input type="hidden" th:field="*{id}">
 
             <div class="form-group">
@@ -168,21 +170,21 @@
             </div>
 
             <div class="form-group">
-                <label for="email">Email</label>
+                <label for="email">E-mail (Login)</label>
                 <input type="email" id="email" th:field="*{email}" placeholder="joao@email.com" required>
             </div>
 
             <div class="form-group">
-                <label for="senha">Senha</label>
-                <input type="password" id="senha" th:field="*{senha}" placeholder="Digite a senha" required>
+                <label for="senha">Senha de Acesso</label>
+                <input type="password" id="senha" th:field="*{senha}" placeholder="Digite a senha" th:required="${morador.id == null}">
             </div>
 
             <div class="form-group">
-                <label for="unidade">Unidade (Apto/Bloco)</label>
+                <label for="unidade">Unidade (Ex: Apto 101 / Bloco B)</label>
                 <input type="text" id="unidade" th:field="*{unidade}" placeholder="Ex: Apto 101" required>
             </div>
 
-            <button type="submit" class="botao" th:text="${morador.id == null ? 'Cadastrar Morador' : 'Salvar Alterações'}">Cadastrar Morador</button>
+            <button type="submit" class="botao" th:text="${morador.id == null ? 'Cadastrar Morador' : 'Salvar Alterações'}">Salvar</button>
         </form>
 
         <a th:href="@{/moradores}" class="link-voltar">← Voltar para a Lista</a>

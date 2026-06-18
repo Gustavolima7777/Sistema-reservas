@@ -22,7 +22,7 @@
             min-height: 100vh;
         }
 
-        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
+        /* --- BARRA LATERAL --- */
         .sidebar {
             width: 260px;
             background-color: var(--bg-sidebar);
@@ -40,12 +40,7 @@
             text-align: center;
         }
 
-        .menu-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
+        .menu-list { list-style: none; padding: 0; margin: 0; }
         .menu-list li a {
             display: block;
             padding: 15px 25px;
@@ -69,7 +64,6 @@
             overflow-y: auto;
         }
 
-        /* --- CABEÇALHO DA PÁGINA --- */
         .page-header {
             display: flex;
             justify-content: space-between;
@@ -95,7 +89,7 @@
         }
         .btn-novo:hover { background-color: #1d4ed8; }
 
-        /* --- PAINEL DA TABELA --- */
+        /* --- TABELA E AÇÕES --- */
         .panel {
             background-color: white;
             border-radius: 8px;
@@ -109,18 +103,41 @@
         td { padding: 15px 20px; border-bottom: 1px solid var(--border-color); color: #475569; }
         tbody tr:hover { background-color: #f1f5f9; }
 
+        .action-group { display: flex; gap: 8px; }
+        .btn-acao { padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.85em; color: white; font-weight: bold; cursor: pointer; border: none; }
+        .btn-editar { background-color: #3b82f6; }
+        .btn-deletar { background-color: #ef4444; }
+
         .sem-dados { text-align: center; padding: 40px; color: #64748b; font-style: italic; }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
     </style>
 </head>
 <body>
 
 <aside class="sidebar">
-    <div class="sidebar-header">
-        🏢 CondoGestão
-    </div>
+    <div class="sidebar-header">🏢 CondoGestão</div>
     <ul class="menu-list">
         <li><a th:href="@{/painel}">Dashboard</a></li>
-        <li th:if="${session.tipoUsuario == 'SINDICO'}"><a th:href="@{/moradores}">👥 Moradores</a></li>
+        <li><a th:href="@{/moradores}">👥 Moradores</a></li>
         <li><a th:href="@{/espacos}" class="ativo">🌳 Espaços</a></li>
         <li><a th:href="@{/reservas}">📅 Reservas</a></li>
         <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair do Sistema</a></li>
@@ -134,7 +151,7 @@
             <h1>🌳 Espaços do Condomínio</h1>
             <div class="subtitle">Lista de áreas disponíveis para reserva</div>
         </div>
-        <a th:if="${session.tipoUsuario == 'SINDICO'}" th:href="@{/espacos/novo}" class="btn-novo">+ Novo Espaço</a>
+        <a th:href="@{/espacos/novo}" class="btn-novo">+ Novo Espaço</a>
     </div>
 
     <div class="panel">
@@ -142,11 +159,18 @@
             <thead>
             <tr>
                 <th>Nome do Espaço</th>
+                <th>Ações</th>
             </tr>
             </thead>
             <tbody>
             <tr th:each="e : ${espacos}">
                 <td th:text="${e.nome}">Churrasqueira</td>
+                <td>
+                    <div class="action-group">
+                        <a th:href="@{/espacos/editar/{id}(id=${e.id})}" class="btn-acao btn-editar">Editar</a>
+                        <button type="button" class="btn-acao btn-deletar" th:onclick="'abrirModal(' + ${e.id} + ')'">Deletar</button>
+                    </div>
+                </td>
             </tr>
             </tbody>
         </table>
@@ -155,8 +179,36 @@
             Nenhum espaço foi cadastrado pelo Síndico ainda.
         </div>
     </div>
-
 </main>
+
+<div id="modalDeletar" class="modal-overlay">
+    <div class="modal-content">
+        <div style="font-size: 3em; margin-bottom: 10px;">⚠️</div>
+        <h2 style="margin: 0 0 10px 0;">Confirmar Exclusão</h2>
+        <p style="color: #64748b; margin-bottom: 25px;">Deseja desativar este espaço? Reservas futuras podem ser afetadas.</p>
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <button onclick="fecharModal()" style="padding: 10px 20px; border-radius: 6px; border: 1px solid #d1d5db; background: white; cursor: pointer; font-weight: 600;">Cancelar</button>
+            <a id="linkConfirmar" href="#" style="padding: 10px 20px; border-radius: 6px; background: #ef4444; color: white; text-decoration: none; font-weight: 600;">Confirmar</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function abrirModal(id) {
+        document.getElementById('modalDeletar').style.display = 'flex';
+        document.getElementById('linkConfirmar').href = '/espacos/deletar/' + id;
+    }
+
+    function fecharModal() {
+        document.getElementById('modalDeletar').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('modalDeletar')) {
+            fecharModal();
+        }
+    }
+</script>
 
 </body>
 </html>

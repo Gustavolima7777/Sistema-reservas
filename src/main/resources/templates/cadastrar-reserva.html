@@ -5,195 +5,74 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${reserva.id == null ? 'Nova Reserva' : 'Editar Reserva'}">Nova Reserva de Espaço</title>
     <style>
-        /* Variáveis do Sistema */
         :root {
             --bg-body: #f3f4f6;
             --bg-sidebar: #1e293b;
             --text-sidebar: #cbd5e1;
             --sindico-color: #2563eb;
-            --botao-reserva: #10b981; /* Mantido o verde esmeralda para o botão de reserva */
+            --botao-reserva: #10b981;
             --botao-reserva-hover: #059669;
             --input-border: #d1d5db;
             --input-focus: #10b981;
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-body);
-            margin: 0;
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
-        .sidebar {
-            width: 260px;
-            background-color: var(--bg-sidebar);
-            display: flex;
-            flex-direction: column;
-            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
-        }
-
-        .sidebar-header {
-            padding: 20px;
-            font-size: 1.2em;
-            font-weight: bold;
-            color: white;
-            border-bottom: 1px solid #334155;
-            text-align: center;
-        }
-
-        .menu-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .menu-list li a {
-            display: block;
-            padding: 15px 25px;
-            color: var(--text-sidebar);
-            text-decoration: none;
-            font-weight: 500;
-            border-left: 4px solid transparent;
-            transition: all 0.2s;
-        }
-
-        .menu-list li a:hover, .menu-list li a.ativo {
-            background-color: #334155;
-            color: white;
-            border-left: 4px solid var(--sindico-color);
-        }
-
-        /* --- ÁREA PRINCIPAL --- */
-        .main-content {
-            flex: 1;
-            padding: 40px;
-            overflow-y: auto;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-        }
-
-        /* --- PAINEL DO FORMULÁRIO --- */
-        .form-panel {
-            background-color: white;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 550px;
-            margin-top: 20px;
-        }
-
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-body); margin: 0; display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background-color: var(--bg-sidebar); display: flex; flex-direction: column; box-shadow: 2px 0 5px rgba(0,0,0,0.1); }
+        .sidebar-header { padding: 20px; font-size: 1.2em; font-weight: bold; color: white; border-bottom: 1px solid #334155; text-align: center; }
+        .menu-list { list-style: none; padding: 0; margin: 0; }
+        .menu-list li a { display: block; padding: 15px 25px; color: var(--text-sidebar); text-decoration: none; font-weight: 500; border-left: 4px solid transparent; transition: all 0.2s; }
+        .menu-list li a:hover, .menu-list li a.ativo { background-color: #334155; color: white; border-left: 4px solid var(--sindico-color); }
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; display: flex; justify-content: center; align-items: flex-start; }
+        .form-panel { background-color: white; padding: 40px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: 100%; max-width: 550px; margin-top: 20px; }
         .form-panel h1 { font-size: 1.5em; margin: 0 0 5px 0; color: #0f172a; text-align: center; }
         .form-panel .subtitle { font-size: 0.95em; color: #64748b; margin-bottom: 25px; text-align: center; }
-
         form { text-align: left; }
         .form-group { margin-bottom: 20px; }
-
-        /* Layout flexível para os horários */
         .form-row { display: flex; gap: 15px; }
         .form-row .form-group { flex: 1; }
-
         label { display: block; margin-bottom: 8px; font-weight: 600; color: #334155; font-size: 0.95em; }
-
-        select, input[type="date"], input[type="time"] {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--input-border);
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 1em;
-            background-color: #f8fafc;
-            transition: all 0.2s;
-            font-family: inherit;
-            color: #374151;
-        }
-
-        select:focus, input:focus {
-            outline: none;
-            border-color: var(--input-focus);
-            background-color: #ffffff;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-        }
-
-        .botao {
-            display: inline-block;
-            width: 100%;
-            padding: 14px;
-            margin-top: 10px;
-            font-size: 1.05em;
-            font-weight: 600;
-            text-align: center;
-            border: none;
-            cursor: pointer;
-            border-radius: 6px;
-            color: white;
-            background-color: var(--botao-reserva);
-            transition: all 0.3s ease;
-        }
+        select, input[type="date"] { width: 100%; padding: 12px; border: 1px solid var(--input-border); border-radius: 6px; box-sizing: border-box; font-size: 1em; background-color: #f8fafc; transition: all 0.2s; color: #374151; }
+        select:focus, input:focus { outline: none; border-color: var(--input-focus); background-color: #ffffff; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+        select:disabled { background-color: #e5e7eb; cursor: not-allowed; }
+        .botao { display: inline-block; width: 100%; padding: 14px; margin-top: 10px; font-size: 1.05em; font-weight: 600; text-align: center; border: none; cursor: pointer; border-radius: 6px; color: white; background-color: var(--botao-reserva); transition: all 0.3s ease; }
         .botao:hover { background-color: var(--botao-reserva-hover); }
-
-        .link-voltar {
-            display: block;
-            margin-top: 20px;
-            color: #64748b;
-            text-decoration: none;
-            font-size: 0.9em;
-            font-weight: 500;
-            text-align: center;
-        }
+        .link-voltar { display: block; margin-top: 20px; color: #64748b; text-decoration: none; font-size: 0.9em; text-align: center; }
         .link-voltar:hover { color: var(--sindico-color); text-decoration: underline; }
-
-        .alerta-erro {
-            background-color: #fee2e2;
-            color: #dc2626;
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            font-weight: 500;
-            text-align: center;
-            border: 1px solid #f87171;
-        }
+        .alerta-erro { background-color: #fee2e2; color: #dc2626; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-weight: 500; text-align: center; border: 1px solid #f87171; }
     </style>
 </head>
 <body>
 
 <aside class="sidebar">
-    <div class="sidebar-header">
-        🏢 CondoGestão
-    </div>
+    <div class="sidebar-header">🏢 CondoGestão</div>
     <ul class="menu-list">
         <li><a th:href="@{/painel}">Dashboard</a></li>
         <li th:if="${session.tipoUsuario == 'SINDICO'}"><a th:href="@{/moradores}">👥 Moradores</a></li>
-        <li><a th:href="@{/espacos}">🌳 Espaços</a></li>
+        <li th:if="${session.tipoUsuario == 'SINDICO'}"><a th:href="@{/espacos}">🌳 Espaços</a></li>
         <li><a th:href="@{/reservas}" class="ativo">📅 Reservas</a></li>
+        <li th:if="${session.tipoUsuario == 'MORADOR'}"><a th:href="@{/perfil/senha}">🔐 Alterar Senha</a></li>
         <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair do Sistema</a></li>
     </ul>
 </aside>
 
 <main class="main-content">
-
     <div class="form-panel">
         <h1 th:text="${reserva.id == null ? '📅 Nova Reserva' : '✏️ Editar Reserva'}">📅 Nova Reserva</h1>
-        <div class="subtitle" th:text="${reserva.id == null ? 'Selecione o espaço e o período desejado' : 'Altere os dados da sua reserva abaixo'}">Selecione o espaço e o período desejado</div>
+        <div class="subtitle">Selecione o espaço, a data e os horários desejados</div>
 
-        <div th:if="${erro}" class="alerta-erro">
-            <span th:text="${erro}"></span>
-        </div>
+        <div th:if="${erro}" class="alerta-erro"><span th:text="${erro}"></span></div>
 
         <form th:action="@{/reservas/salvar}" th:object="${reserva}" method="POST">
+            <input type="hidden" th:field="*{id}" id="reservaId">
 
-            <input type="hidden" th:field="*{id}">
-
-            <div class="form-group">
+            <div class="form-group" th:if="${session.tipoUsuario == 'SINDICO'}">
                 <label for="morador">Morador</label>
                 <select id="morador" th:field="*{morador}" required>
                     <option value="">Selecione um morador...</option>
-                    <option th:each="m : ${listaMoradores}" th:value="${m.id}" th:text="${m.nome}"></option>
+                    <option th:each="m : ${listaMoradores}" th:value="${m.id}" th:text="${m.nome + ' (' + m.unidade + ')'}"></option>
                 </select>
             </div>
+            <input type="hidden" th:if="${session.tipoUsuario == 'MORADOR'}" name="morador" th:value="${session.moradorAtivo?.id}">
 
             <div class="form-group">
                 <label for="espaco">Espaço</label>
@@ -211,22 +90,82 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="horaInicio">Horário de Início</label>
-                    <input type="time" id="horaInicio" th:field="*{horarioInicio}" required>
+                    <select id="horaInicio" th:field="*{horarioInicio}" required>
+                        <option th:if="${reserva.horarioInicio != null}" th:value="${reserva.horarioInicio}" th:text="${reserva.horarioInicio}"></option>
+                        <option th:if="${reserva.horarioInicio == null}" value="">Preencha data e espaço acima...</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
                     <label for="horaFim">Horário de Fim</label>
-                    <input type="time" id="horaFim" th:field="*{horarioFim}" required>
+                    <select id="horaFim" th:field="*{horarioFim}" required>
+                        <option th:if="${reserva.horarioFim != null}" th:value="${reserva.horarioFim}" th:text="${reserva.horarioFim}"></option>
+                        <option th:if="${reserva.horarioFim == null}" value="">Preencha data e espaço acima...</option>
+                    </select>
                 </div>
             </div>
 
-            <button type="submit" class="botao" th:text="${reserva.id == null ? 'Confirmar Reserva' : 'Salvar Alterações'}">Confirmar Reserva</button>
+            <button type="submit" class="botao" th:text="${reserva.id == null ? 'Confirmar Reserva' : 'Salvar Alterações'}">Confirmar</button>
         </form>
 
         <a th:href="@{/reservas}" class="link-voltar">← Voltar para as Reservas</a>
     </div>
-
 </main>
+
+<script>
+    const espacoSelect = document.getElementById('espaco');
+    const dataInput = document.getElementById('data');
+    const horaInicioSelect = document.getElementById('horaInicio');
+    const horaFimSelect = document.getElementById('horaFim');
+    const reservaId = document.getElementById('reservaId').value;
+
+    function buscarHorariosLivres() {
+        const espacoId = espacoSelect.value;
+        const data = dataInput.value;
+
+        if (espacoId && data) {
+            // Congela enquanto carrega
+            horaInicioSelect.disabled = true;
+            horaFimSelect.disabled = true;
+            horaInicioSelect.innerHTML = '<option value="">Buscando livres...</option>';
+            horaFimSelect.innerHTML = '<option value="">Buscando livres...</option>';
+
+            // Comunicação oculta com o Java (AJAX)
+            fetch(`/reservas/horarios-livres?espacoId=${espacoId}&data=${data}&reservaId=${reservaId || ''}`)
+                .then(response => response.json())
+                .then(horarios => {
+                    horaInicioSelect.innerHTML = '<option value="">Selecione o início...</option>';
+                    horaFimSelect.innerHTML = '<option value="">Selecione o fim...</option>';
+
+                    if(horarios.length === 0) {
+                        horaInicioSelect.innerHTML = '<option value="">Nenhum horário livre</option>';
+                        horaFimSelect.innerHTML = '<option value="">Nenhum horário livre</option>';
+                    } else {
+                        horarios.forEach(h => {
+                            horaInicioSelect.innerHTML += `<option value="${h}">${h}</option>`;
+                            horaFimSelect.innerHTML += `<option value="${h}">${h}</option>`;
+                        });
+
+                        // Opcional: Adiciona o fechamento 23:00 se o salão estiver livre até o final
+                        if(horarios.includes("22:00")) {
+                            horaFimSelect.innerHTML += `<option value="23:00">23:00</option>`;
+                        }
+                    }
+
+                    horaInicioSelect.disabled = false;
+                    horaFimSelect.disabled = false;
+                })
+                .catch(err => {
+                    horaInicioSelect.innerHTML = '<option value="">Erro ao buscar</option>';
+                    horaFimSelect.innerHTML = '<option value="">Erro ao buscar</option>';
+                });
+        }
+    }
+
+    // Escuta mudanças de preenchimento do usuário e dispara a função
+    espacoSelect.addEventListener('change', buscarHorariosLivres);
+    dataInput.addEventListener('change', buscarHorariosLivres);
+</script>
 
 </body>
 </html>

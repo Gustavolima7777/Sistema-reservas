@@ -14,4 +14,7 @@ public class Espaco {
     private String nome;
     private String tipo;
     private Double taxaReserva;
+
+    // Adicionado para o Soft Delete solicitado pela professora
+    private boolean ativo = true;
 }

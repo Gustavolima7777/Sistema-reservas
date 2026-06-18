@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerenciar Reservas - Sistema de Gestão</title>
     <style>
-        /* Variáveis do Sistema */
         :root {
             --bg-body: #f3f4f6;
             --bg-sidebar: #1e293b;
@@ -22,7 +21,7 @@
             min-height: 100vh;
         }
 
-        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
+        /* --- BARRA LATERAL --- */
         .sidebar {
             width: 260px;
             background-color: var(--bg-sidebar);
@@ -40,12 +39,7 @@
             text-align: center;
         }
 
-        .menu-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
+        .menu-list { list-style: none; padding: 0; margin: 0; }
         .menu-list li a {
             display: block;
             padding: 15px 25px;
@@ -69,7 +63,6 @@
             overflow-y: auto;
         }
 
-        /* --- CABEÇALHO DA PÁGINA --- */
         .page-header {
             display: flex;
             justify-content: space-between;
@@ -85,7 +78,7 @@
         .page-header .subtitle { font-size: 0.9em; color: #64748b; margin-top: 5px; }
 
         .btn-novo {
-            background-color: #10b981; /* Verde para remeter a reserva */
+            background-color: #10b981;
             color: white;
             padding: 10px 20px;
             border-radius: 6px;
@@ -94,6 +87,91 @@
             transition: all 0.2s;
         }
         .btn-novo:hover { background-color: #059669; }
+
+        /* --- SEÇÃO DE FILTROS --- */
+        .filter-panel {
+            background-color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .filter-group input[type="date"] {
+            padding: 9px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9em;
+            color: #1e293b;
+            outline: none;
+            background-color: #f8fafc;
+        }
+
+        .filter-group input[type="date"]:focus {
+            border-color: var(--sindico-color);
+            background-color: #ffffff;
+        }
+
+        .btn-filtrar {
+            background-color: var(--sindico-color);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+        .btn-filtrar:hover { background-color: #1d4ed8; }
+
+        .btn-limpar {
+            background-color: #e2e8f0;
+            color: #475569;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .btn-limpar:hover { background-color: #cbd5e1; }
+
+        .btn-relatorio {
+            background-color: #0284c7;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: all 0.2s;
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-relatorio:hover { background-color: #0369a1; }
 
         /* --- PAINEL DA TABELA --- */
         .panel {
@@ -109,24 +187,18 @@
         td { padding: 15px 20px; border-bottom: 1px solid var(--border-color); color: #475569; vertical-align: middle; }
         tbody tr:hover { background-color: #f1f5f9; }
 
-        /* Badges de Status */
         .status-badge { padding: 6px 12px; border-radius: 20px; font-size: 0.8em; font-weight: bold; color: white; text-align: center; display: inline-block; min-width: 90px; letter-spacing: 0.5px; }
-        .status-PENDENTE { background-color: #f59e0b; color: #fff; }
-        .status-CONFIRMADO { background-color: #10b981; color: #fff; }
-        .status-CANCELADO { background-color: #ef4444; color: #fff; }
+        .status-PENDENTE { background-color: #f59e0b; }
+        .status-CONFIRMADO { background-color: #10b981; }
+        .status-CANCELADO { background-color: #ef4444; }
 
-        /* Botões de Ação (Agora lado a lado) */
         .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
         .btn-acao { padding: 6px 10px; border-radius: 4px; text-decoration: none; font-size: 0.8em; color: white; font-weight: 600; text-align: center; transition: all 0.2s ease; }
 
         .btn-editar { background-color: #3b82f6; }
-        .btn-editar:hover { background-color: #2563eb; transform: scale(1.05); }
         .btn-confirmar { background-color: #10b981; }
-        .btn-confirmar:hover { background-color: #059669; transform: scale(1.05); }
         .btn-cancelar { background-color: #ef4444; }
-        .btn-cancelar:hover { background-color: #dc2626; transform: scale(1.05); }
         .btn-deletar { background-color: #4b5563; }
-        .btn-deletar:hover { background-color: #1f2937; transform: scale(1.05); }
 
         .sem-dados { text-align: center; padding: 40px; color: #64748b; font-style: italic; }
     </style>
@@ -134,14 +206,23 @@
 <body>
 
 <aside class="sidebar">
-    <div class="sidebar-header">
-        🏢 CondoGestão
-    </div>
+    <div class="sidebar-header">🏢 CondoGestão</div>
     <ul class="menu-list">
         <li><a th:href="@{/painel}">Dashboard</a></li>
-        <li th:if="${session.tipoUsuario == 'SINDICO'}"><a th:href="@{/moradores}">👥 Moradores</a></li>
-        <li><a th:href="@{/espacos}">🌳 Espaços</a></li>
+
+        <li th:if="${session.tipoUsuario == 'SINDICO'}">
+            <a th:href="@{/moradores}">👥 Moradores</a>
+        </li>
+        <li th:if="${session.tipoUsuario == 'SINDICO'}">
+            <a th:href="@{/espacos}">🌳 Espaços</a>
+        </li>
+
         <li><a th:href="@{/reservas}" class="ativo">📅 Reservas</a></li>
+
+        <li th:if="${session.tipoUsuario == 'MORADOR'}">
+            <a th:href="@{/perfil/senha}">🔐 Alterar Senha</a>
+        </li>
+
         <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair do Sistema</a></li>
     </ul>
 </aside>
@@ -151,9 +232,32 @@
     <div class="page-header">
         <div>
             <h1 th:text="${session.tipoUsuario == 'SINDICO' ? '📋 Gerenciar Reservas' : '📅 Minhas Reservas'}">📋 Gerenciar Reservas</h1>
-            <div class="subtitle" th:text="${session.tipoUsuario == 'SINDICO' ? 'Painel do Síndico - Controle de solicitações' : 'Acompanhe o status das suas solicitações'}">Painel do Síndico - Controle de solicitações</div>
+            <div class="subtitle" th:text="${session.tipoUsuario == 'SINDICO' ? 'Painel do Síndico - Controle de solicitações' : 'Acompanhe o status das suas solicitações'}">Painel do Síndico</div>
         </div>
         <a th:href="@{/reservas/nova}" class="btn-novo">+ Nova Reserva</a>
+    </div>
+
+    <div class="filter-panel">
+        <form th:action="@{/reservas}" method="GET" class="filter-form">
+            <div class="filter-group">
+                <label for="dataInicio">Data de Início</label>
+                <input type="date" id="dataInicio" name="dataInicio" th:value="${dataInicio}">
+            </div>
+
+            <div class="filter-group">
+                <label for="dataFim">Data de Fim</label>
+                <input type="date" id="dataFim" name="dataFim" th:value="${dataFim}">
+            </div>
+
+            <button type="submit" class="btn-filtrar">🔍 Filtrar</button>
+            <a th:href="@{/reservas}" class="btn-limpar">❌ Limpar</a>
+
+            <a th:if="${session.tipoUsuario == 'SINDICO'}"
+               th:href="@{/reservas/relatorio(dataInicio=${dataInicio}, dataFim=${dataFim})}"
+               class="btn-relatorio">
+                📄 Baixar Relatório (PDF)
+            </a>
+        </form>
     </div>
 
     <div class="panel">
@@ -169,9 +273,9 @@
             </thead>
             <tbody>
             <tr th:each="reserva : ${reservas}">
-                <td th:text="${reserva.morador?.nome}">João da Silva</td>
+                <td th:text="${reserva.morador?.nome}">João</td>
                 <td th:text="${reserva.espaco?.nome}">Churrasqueira</td>
-                <td th:text="${reserva.dataReserva}">10/05/2026</td>
+                <td th:text="${#temporals.format(reserva.dataReserva, 'dd/MM/yyyy')}">10/05/2026</td>
 
                 <td>
                     <span class="status-badge" th:classappend="'status-' + ${reserva.status}" th:text="${reserva.status}">PENDENTE</span>
@@ -181,11 +285,19 @@
                     <div class="action-group">
                         <a th:href="@{/reservas/editar/{id}(id=${reserva.id})}" class="btn-acao btn-editar">Editar</a>
 
-                        <a th:if="${session.tipoUsuario == 'SINDICO'}" th:href="@{/reservas/confirmar/{id}(id=${reserva.id})}" class="btn-acao btn-confirmar">Confirmar</a>
+                        <a th:if="${session.tipoUsuario == 'SINDICO' && reserva.status.name() == 'PENDENTE'}"
+                           th:href="@{/reservas/confirmar/{id}(id=${reserva.id})}"
+                           class="btn-acao btn-confirmar">Confirmar</a>
 
-                        <a th:href="@{/reservas/cancelar/{id}(id=${reserva.id})}" class="btn-acao btn-cancelar" onclick="return confirm('Tem certeza que deseja cancelar esta reserva?');">Cancelar</a>
+                        <a th:if="${reserva.status.name() != 'CANCELADO'}"
+                           th:href="@{/reservas/cancelar/{id}(id=${reserva.id})}"
+                           class="btn-acao btn-cancelar"
+                           onclick="return confirm('Tem certeza que deseja cancelar?');">Cancelar</a>
 
-                        <a th:if="${session.tipoUsuario == 'SINDICO'}" th:href="@{/reservas/deletar/{id}(id=${reserva.id})}" class="btn-acao btn-deletar" onclick="return confirm('Tem certeza que deseja deletar esta reserva? O registro sumirá do sistema.');">Deletar</a>
+                        <a th:if="${session.tipoUsuario == 'SINDICO'}"
+                           th:href="@{/reservas/deletar/{id}(id=${reserva.id})}"
+                           class="btn-acao btn-deletar"
+                           onclick="return confirm('O registro sumirá do sistema. Confirmar?');">Excluir</a>
                     </div>
                 </td>
             </tr>
@@ -193,10 +305,9 @@
         </table>
 
         <div th:if="${#lists.isEmpty(reservas)}" class="sem-dados">
-            Nenhuma reserva encontrada no sistema.
+            Nenhuma reserva encontrada no período selecionado.
         </div>
     </div>
-
 </main>
 
 </body>

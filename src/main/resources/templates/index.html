@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Sistema de Reservas</title>
     <style>
-        /* Variáveis do Sistema */
         :root {
             --bg-body: #f3f4f6;
             --bg-sidebar: #1e293b;
@@ -22,7 +21,7 @@
             min-height: 100vh;
         }
 
-        /* --- BARRA LATERAL (MENU DO SISTEMA) --- */
+        /* --- BARRA LATERAL --- */
         .sidebar {
             width: 260px;
             background-color: var(--bg-sidebar);
@@ -40,12 +39,7 @@
             text-align: center;
         }
 
-        .menu-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
+        .menu-list { list-style: none; padding: 0; margin: 0; }
         .menu-list li a {
             display: block;
             padding: 15px 25px;
@@ -80,7 +74,6 @@
         .page-header h1 { font-size: 1.8em; margin: 0 0 5px 0; color: #0f172a; }
         .page-header .subtitle { font-size: 1em; color: #64748b; margin: 0; }
 
-        /* --- GRID DE CARTÕES (DASHBOARD) --- */
         .dashboard-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -107,7 +100,6 @@
         .card h3 { margin: 0 0 8px 0; color: #1e293b; font-size: 1.2em; }
         .card p { color: #64748b; font-size: 0.9em; margin: 0; }
 
-        /* Cores específicas para diferenciar Síndico e Morador visualmente */
         .card-sindico { border-top-color: var(--sindico-color); }
         .card-sindico i { color: var(--sindico-color); }
 
@@ -119,14 +111,23 @@
 <body>
 
 <aside class="sidebar">
-    <div class="sidebar-header">
-        🏢 CondoGestão
-    </div>
+    <div class="sidebar-header">🏢 CondoGestão</div>
     <ul class="menu-list">
         <li><a th:href="@{/painel}" class="ativo">Dashboard</a></li>
-        <li th:if="${session.tipoUsuario == 'SINDICO'}"><a th:href="@{/moradores}">👥 Moradores</a></li>
-        <li><a th:href="@{/espacos}">🌳 Espaços</a></li>
+
+        <li th:if="${session.tipoUsuario == 'SINDICO'}">
+            <a th:href="@{/moradores}">👥 Moradores</a>
+        </li>
+        <li th:if="${session.tipoUsuario == 'SINDICO'}">
+            <a th:href="@{/espacos}">🌳 Espaços</a>
+        </li>
+
         <li><a th:href="@{/reservas}">📅 Reservas</a></li>
+
+        <li th:if="${session.tipoUsuario == 'MORADOR'}">
+            <a th:href="@{/perfil/senha}">🔐 Alterar Senha</a>
+        </li>
+
         <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair do Sistema</a></li>
     </ul>
 </aside>
@@ -135,7 +136,7 @@
 
     <div class="page-header">
         <h1>Painel de Gestão</h1>
-        <div class="subtitle" th:text="${session.tipoUsuario == 'SINDICO' ? 'Bem-vindo, Síndico! Selecione uma opção para administrar o condomínio.' : 'Bem-vindo! Selecione uma opção para gerenciar suas reservas.'}">
+        <div class="subtitle" th:text="${session.tipoUsuario == 'SINDICO' ? 'Bem-vindo, Síndico! Administre o condomínio abaixo.' : 'Bem-vindo! Gerencie suas reservas e perfil abaixo.'}">
             Selecione uma opção abaixo para iniciar.
         </div>
     </div>
@@ -168,14 +169,7 @@
             </a>
         </th:block>
 
-
         <th:block th:if="${session.tipoUsuario == 'MORADOR'}">
-            <a th:href="@{/espacos}" class="card card-morador">
-                <i>🌳</i>
-                <h3>Ver Espaços</h3>
-                <p>Conheça as áreas comuns</p>
-            </a>
-
             <a th:href="@{/reservas/nova}" class="card card-morador">
                 <i>➕</i>
                 <h3>Fazer Reserva</h3>
@@ -187,10 +181,15 @@
                 <h3>Minhas Reservas</h3>
                 <p>Acompanhe suas solicitações</p>
             </a>
+
+            <a th:href="@{/perfil/senha}" class="card card-morador">
+                <i>🔐</i>
+                <h3>Alterar Minha Senha</h3>
+                <p>Segurança do seu acesso</p>
+            </a>
         </th:block>
 
     </div>
-
 </main>
 
 </body>

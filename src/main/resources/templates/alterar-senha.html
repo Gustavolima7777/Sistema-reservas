@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alterar Senha - CondoGestão</title>
+    <style>
+        :root {
+            --bg-body: #f3f4f6;
+            --bg-sidebar: #1e293b;
+            --text-sidebar: #cbd5e1;
+            --sindico-color: #2563eb;
+            --input-focus: #2563eb;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar { width: 260px; background-color: var(--bg-sidebar); display: flex; flex-direction: column; }
+        .sidebar-header { padding: 20px; color: white; text-align: center; font-weight: bold; border-bottom: 1px solid #334155; }
+        .menu-list { list-style: none; padding: 0; margin: 0; }
+        .menu-list li a { display: block; padding: 15px 25px; color: var(--text-sidebar); text-decoration: none; border-left: 4px solid transparent; }
+        .menu-list li a.ativo { background-color: #334155; color: white; border-left: 4px solid var(--sindico-color); }
+
+        .main-content { flex: 1; padding: 40px; display: flex; justify-content: center; align-items: flex-start; }
+        .form-panel { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #334155; }
+        input { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
+
+        .btn-salvar { width: 100%; padding: 14px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .btn-salvar:hover { background: #1d4ed8; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">🏢 CondoGestão</div>
+    <ul class="menu-list">
+        <li><a th:href="@{/painel}">Dashboard</a></li>
+        <li><a th:href="@{/reservas}">📅 Reservas</a></li>
+        <li><a th:href="@{/perfil/senha}" class="ativo">🔐 Alterar Senha</a></li>
+        <li><a th:href="@{/logout}" style="color: #fca5a5; margin-top: 20px;">Sair</a></li>
+    </ul>
+</aside>
+
+<main class="main-content">
+    <div class="form-panel">
+        <h2 style="text-align: center; margin-top: 0;">🔐 Alterar Senha</h2>
+        <p style="text-align: center; color: #64748b; font-size: 0.9em; margin-bottom: 25px;">Digite sua nova senha de acesso abaixo.</p>
+
+        <form th:action="@{/perfil/senha/salvar}" method="POST">
+            <div class="form-group">
+                <label for="novaSenha">Nova Senha</label>
+                <input type="password" id="novaSenha" name="novaSenha" required placeholder="Digite a nova senha">
+            </div>
+            <button type="submit" class="btn-salvar">Atualizar Senha</button>
+        </form>
+        <a th:href="@{/painel}" style="display: block; text-align: center; margin-top: 15px; color: #64748b; text-decoration: none; font-size: 0.9em;">Cancelar e voltar</a>
+    </div>
+</main>
+
+</body>
+</html>
